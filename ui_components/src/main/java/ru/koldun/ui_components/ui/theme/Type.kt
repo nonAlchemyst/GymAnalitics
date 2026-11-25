@@ -1,4 +1,4 @@
-package ru.koldun.gymanalitics.ui.theme
+package ru.koldun.ui_components.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

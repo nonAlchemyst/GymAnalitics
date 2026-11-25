@@ -24,3 +24,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "GymAnalitics"
 include(":app")
+include(":features")
+include(":features:main")
+include(":common")
+include(":ui_components")
+include(":local")

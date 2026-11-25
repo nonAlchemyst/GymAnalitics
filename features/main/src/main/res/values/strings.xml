@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title">История тренировок</string>
+    <string name="create_new_exercise">Начать тренировку</string>
+    <string name="item_gymnastics_count">Общее количество подходов: %s</string>
+    <string name="item_sets_count">Общее количество повторений: %s</string>
+</resources>
