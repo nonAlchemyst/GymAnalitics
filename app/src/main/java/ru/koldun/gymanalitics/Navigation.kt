@@ -1,6 +1,5 @@
 package ru.koldun.gymanalitics
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,13 +7,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import org.koin.compose.viewmodel.koinViewModel
 import ru.koldun.common.BaseViewModel
 import ru.koldun.common.Main
 import ru.koldun.common.NavigationRoute
@@ -47,7 +46,7 @@ inline fun <reified VM: BaseViewModel<*, *, R>, reified R: NavigationRoute> NavG
     noinline block: @Composable (viewModel: VM) -> Unit
 ) {
     composable<R> { navBackStackEntry ->
-        val viewModel = viewModel<VM>()
+        val viewModel = koinViewModel<VM>()
         val route = navBackStackEntry.toRoute<R>()
 
         LaunchedEffect(route) {

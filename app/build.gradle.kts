@@ -54,4 +54,5 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.compose.navigation)
     implementation(libs.koin.android)
+    implementation(libs.koin.android.compose)
 }

@@ -1,6 +1,7 @@
 package ru.koldun.main
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.koldun.ui_components.components.HeightSpacer
@@ -90,56 +92,79 @@ private fun ContentMainScreen(
             .background(GrayC5C3C6)
             .padding(horizontal = 16.dp)
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f)
-        ) {
-            item("header") {
-                HeightSpacer(height = 16.dp)
-            }
-
-            itemsIndexed(
-                items = state.history,
-                key = { index, _ -> index }
-            ) { index, item ->
-                Column(
+        if (state.history.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .fillMaxWidth()
                         .background(Gray46494C)
-                        .padding(8.dp)
+                        .padding(16.dp)
                 ) {
                     Text(
-                        text = item.dateStr,
+                        text = stringResource(R.string.empty_list_title),
                         style = highTextStyle,
+                        textAlign = TextAlign.Center,
                         color = GrayDCDCDD
                     )
-
-                    HeightSpacer(height = 8.dp)
-
-                    Text(
-                        text = stringResource(R.string.item_gymnastics_count, item.gymnasticsCount),
-                        style = defaultTextStyle,
-                        color = GrayDCDCDD
-                    )
-
-                    HeightSpacer(height = 8.dp)
-
-                    Text(
-                        text = stringResource(R.string.item_sets_count, item.setsCount),
-                        style = defaultTextStyle,
-                        color = GrayDCDCDD
-                    )
-                }
-
-                if (index != state.history.lastIndex) {
-                    HeightSpacer(height = 8.dp)
                 }
             }
-        }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                item("header") {
+                    HeightSpacer(height = 16.dp)
+                }
 
-        HeightSpacer(height = 16.dp)
+                itemsIndexed(
+                    items = state.history,
+                    key = { index, _ -> index }
+                ) { index, item ->
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .fillMaxWidth()
+                            .background(Gray46494C)
+                            .padding(8.dp)
+                    ) {
+                        Text(
+                            text = item.dateStr,
+                            style = highTextStyle,
+                            color = GrayDCDCDD
+                        )
+
+                        HeightSpacer(height = 8.dp)
+
+                        Text(
+                            text = stringResource(R.string.item_gymnastics_count, item.gymnasticsCount),
+                            style = defaultTextStyle,
+                            color = GrayDCDCDD
+                        )
+
+                        HeightSpacer(height = 8.dp)
+
+                        Text(
+                            text = stringResource(R.string.item_sets_count, item.setsCount),
+                            style = defaultTextStyle,
+                            color = GrayDCDCDD
+                        )
+                    }
+
+                    if (index != state.history.lastIndex) {
+                        HeightSpacer(height = 8.dp)
+                    }
+                }
+            }
+
+            HeightSpacer(height = 16.dp)
+        }
 
         Button(
             modifier = Modifier
@@ -201,6 +226,19 @@ private fun ContentMainScreenPreview() {
                         setsCount = 20
                     )
                 }
+            )
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun EmptyContentMainScreenPreview() {
+    GymAnaliticsTheme {
+        MainScreen(
+            handleIntent = {},
+            state = MainState.Content(
+                history = emptyList()
             )
         )
     }

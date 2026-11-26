@@ -11,7 +11,6 @@ import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             GymAnaliticsTheme {
                 Navigation()
