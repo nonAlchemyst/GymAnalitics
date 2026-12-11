@@ -1,11 +1,14 @@
 package ru.koldun.main
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.koldun.common.BaseViewModel
+import ru.koldun.common.Exercise
 import ru.koldun.common.Main
-import ru.koldun.local.ExerciseRepository
+import ru.koldun.common.dateAsString
+import ru.koldun.domain.ExerciseRepository
 
 class MainViewModel(
     private val exerciseRepository: ExerciseRepository
@@ -17,7 +20,10 @@ class MainViewModel(
     override fun handleIntent(intent: MainIntent) {
         when (intent) {
             is MainIntent.StartNewExercise -> {
-                // Переход на экран тренировки
+                navigate(Exercise())
+            }
+            is MainIntent.OpenExercise -> {
+                navigate(Exercise(intent.exerciseId))
             }
         }
     }
@@ -26,22 +32,26 @@ class MainViewModel(
         mutableUiState.update { MainState.Loading }
 
         viewModelScope.launch {
-            exerciseRepository.loadExercises().fold(
+            exerciseRepository.getAllExercises().fold(
                 onError = {
                     // error
+                    Log.d("Error", "$it")
                 },
-                onSuccess = { flow ->
-                    flow.collect { history ->
-                        val uiExercises = history.map { exercise ->
-                            MainState.Content.UiExercise(
-                                dateStr = "",
-                                gymnasticsCount = exercise.gymnastics.size,
-                                setsCount = exercise.gymnastics.sumOf { it.count }
-                            )
-                        }
-
-                        mutableUiState.update { MainState.Content(uiExercises) }
+                onSuccess = { history ->
+                    val uiExercises = history.map { exercise ->
+                        MainState.Content.UiExercise(
+                            id = exercise.id,
+                            dateStr = exercise.date.dateAsString().replaceFirstChar { char -> char.uppercase() },
+                            gymnasticsCount = exercise.gymnastics.size,
+                            setsCount = exercise.gymnastics.sumOf { gymnastic ->
+                                gymnastic.reps.sumOf { rep ->
+                                    rep.count
+                                }
+                            }
+                        )
                     }
+
+                    mutableUiState.update { MainState.Content(uiExercises) }
                 }
             )
         }

@@ -1,37 +1,18 @@
 package ru.koldun.local.exercise
 
 import androidx.room.Dao
-import androidx.room.Embedded
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Relation
-import androidx.room.Transaction
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExerciseDao {
-    @Transaction
     @Query("SELECT * FROM ExerciseEntity")
-    fun getExercisesWithGymnastics(): Flow<List<ExerciseWithGymnastics>>
+    suspend fun getAllExercises(): List<ExerciseEntity>
 
-    @Transaction
-    @Query("SELECT * FROM GymnasticEntity")
-    fun getGymnasticsWithMeasurements(): Flow<List<GymnasticWithMeasurement>>
+    @Query("SELECT * FROM ExerciseEntity WHERE id = :id")
+    suspend fun getExerciseBy(id: String): ExerciseEntity?
+
+    @Insert(entity = ExerciseEntity::class, onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExercise(exercise: ExerciseEntity)
 }
-
-data class ExerciseWithGymnastics(
-    @Embedded val exercise: ExerciseEntity,
-    @Relation(
-        parentColumn = "id",
-        entityColumn = "exercise_id"
-    )
-    val gymnastics: List<GymnasticEntity>
-)
-
-data class GymnasticWithMeasurement(
-    @Embedded val gymnastic: GymnasticEntity,
-    @Relation(
-        parentColumn = "measurement_id",
-        entityColumn = "id"
-    )
-    val measurement: MeasurementEntity
-)

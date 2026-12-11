@@ -9,6 +9,7 @@ sealed class MainState: State {
         val history: List<UiExercise>
     ): MainState() {
         data class UiExercise(
+            val id: String,
             val dateStr: String,
             val gymnasticsCount: Int,
             val setsCount: Int

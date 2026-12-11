@@ -40,9 +40,11 @@ android {
 
 dependencies {
     implementation(project(":features:main"))
+    implementation(project(":features:exercise"))
     implementation(project(":common"))
     implementation(project(":ui_components"))
     implementation(project(":local"))
+    implementation(project(":domain"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

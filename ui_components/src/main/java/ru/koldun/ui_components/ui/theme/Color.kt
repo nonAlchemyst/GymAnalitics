@@ -19,3 +19,12 @@ val GrayC5C3C6 = Color(0xFFC5C3C6)
 val Gray46494C = Color(0xFF46494C)
 val Blue4C5C68 = Color(0xFF4C5C68)
 val Blue1985A1 = Color(0xFF1985A1)
+
+val Black1D1D1D = Color(0xFF1D1D1D)
+val Blue121420 = Color(0xFF121420)
+val Gray2E3441 = Color(0xFF2E3441)
+val Gray70747D = Color(0xFF70747D)
+val Gray94969E = Color(0xFF94969E)
+val GrayC5C5C5 = Color(0xFFC5C5C5)
+
+val Redd = Color(0xFFA91E1E)

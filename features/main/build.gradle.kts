@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":local"))
     implementation(project(":ui_components"))
+    implementation(project(":domain"))
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)

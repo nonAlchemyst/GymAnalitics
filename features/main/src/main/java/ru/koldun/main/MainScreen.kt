@@ -1,6 +1,7 @@
 package ru.koldun.main
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +28,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ru.koldun.common.dateAsString
 import ru.koldun.ui_components.components.HeightSpacer
+import ru.koldun.ui_components.ui.theme.Black1D1D1D
+import ru.koldun.ui_components.ui.theme.Blue121420
 import ru.koldun.ui_components.ui.theme.Blue8D99AE
+import ru.koldun.ui_components.ui.theme.Gray2E3441
 import ru.koldun.ui_components.ui.theme.Gray46494C
+import ru.koldun.ui_components.ui.theme.Gray94969E
 import ru.koldun.ui_components.ui.theme.GrayC5C3C6
+import ru.koldun.ui_components.ui.theme.GrayC5C5C5
 import ru.koldun.ui_components.ui.theme.GrayDCDCDD
 import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
 import ru.koldun.ui_components.ui.theme.defaultBoldTextStyle
@@ -50,13 +57,13 @@ fun MainScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Gray46494C)
+                    .background(Black1D1D1D)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = stringResource(R.string.title),
                     style = highBoldTextStyle,
-                    color = GrayDCDCDD
+                    color = GrayC5C5C5
                 )
             }
         }
@@ -89,7 +96,7 @@ private fun ContentMainScreen(
         modifier = Modifier
             .padding(paddingValues)
             .fillMaxSize()
-            .background(GrayC5C3C6)
+            .background(Black1D1D1D)
             .padding(horizontal = 16.dp)
     ) {
         if (state.history.isEmpty()) {
@@ -97,19 +104,20 @@ private fun ContentMainScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .weight(1f),
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Gray46494C)
+                        .background(GrayC5C5C5)
                         .padding(16.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.empty_list_title),
                         style = highTextStyle,
                         textAlign = TextAlign.Center,
-                        color = GrayDCDCDD
+                        color = Color.Black
                     )
                 }
             }
@@ -119,25 +127,28 @@ private fun ContentMainScreen(
                     .fillMaxSize()
                     .weight(1f)
             ) {
-                item("header") {
-                    HeightSpacer(height = 16.dp)
-                }
+                item("top spacer") { HeightSpacer(height = 16.dp) }
 
                 itemsIndexed(
                     items = state.history,
-                    key = { index, _ -> index }
+                    key = { _, item -> item.id }
                 ) { index, item ->
                     Column(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .fillMaxWidth()
-                            .background(Gray46494C)
+                            .background(GrayC5C5C5)
                             .padding(8.dp)
+                            .clickable(
+                                onClick = {
+                                    handleIntent(MainIntent.OpenExercise(item.id))
+                                }
+                            )
                     ) {
                         Text(
                             text = item.dateStr,
                             style = highTextStyle,
-                            color = GrayDCDCDD
+                            color = Color.Black
                         )
 
                         HeightSpacer(height = 8.dp)
@@ -145,7 +156,7 @@ private fun ContentMainScreen(
                         Text(
                             text = stringResource(R.string.item_gymnastics_count, item.gymnasticsCount),
                             style = defaultTextStyle,
-                            color = GrayDCDCDD
+                            color = Color.Black
                         )
 
                         HeightSpacer(height = 8.dp)
@@ -153,7 +164,7 @@ private fun ContentMainScreen(
                         Text(
                             text = stringResource(R.string.item_sets_count, item.setsCount),
                             style = defaultTextStyle,
-                            color = GrayDCDCDD
+                            color = Color.Black
                         )
                     }
 
@@ -169,12 +180,11 @@ private fun ContentMainScreen(
         Button(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .background(GrayC5C3C6),
+                .height(48.dp),
             colors = ButtonColors(
-                containerColor = Gray46494C,
+                containerColor = GrayC5C5C5,
                 contentColor = Color.Transparent,
-                disabledContainerColor = Gray46494C,
+                disabledContainerColor = GrayC5C5C5,
                 disabledContentColor = Color.Transparent
             ),
             onClick = {
@@ -184,7 +194,7 @@ private fun ContentMainScreen(
         ) {
             Text(
                 text = stringResource(R.string.create_new_exercise),
-                color = GrayDCDCDD,
+                color = Color.Black,
                 style = defaultBoldTextStyle
             )
         }
@@ -200,6 +210,7 @@ private fun LoadingMainScreen(
     Box(
         modifier = Modifier
             .padding(paddingValues)
+            .background(Black1D1D1D)
             .fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
@@ -207,7 +218,7 @@ private fun LoadingMainScreen(
             modifier = Modifier
                 .size(48.dp),
             strokeWidth = 5.dp,
-            color = Blue8D99AE
+            color = GrayC5C5C5
         )
     }
 }
@@ -221,7 +232,8 @@ private fun ContentMainScreenPreview() {
             state = MainState.Content(
                 history = (0 until 10).map {
                     MainState.Content.UiExercise(
-                        dateStr = "Пн 23.11.26",
+                        id = it.toString(),
+                        dateStr = System.currentTimeMillis().dateAsString().replaceFirstChar { char -> char.uppercase() },
                         gymnasticsCount = 5,
                         setsCount = 20
                     )

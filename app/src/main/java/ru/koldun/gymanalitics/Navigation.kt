@@ -15,8 +15,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import org.koin.compose.viewmodel.koinViewModel
 import ru.koldun.common.BaseViewModel
+import ru.koldun.common.Exercise
 import ru.koldun.common.Main
 import ru.koldun.common.NavigationRoute
+import ru.koldun.exercise.ExerciseScreen
+import ru.koldun.exercise.ExerciseViewModel
 import ru.koldun.main.MainScreen
 import ru.koldun.main.MainViewModel
 
@@ -34,6 +37,17 @@ fun Navigation() {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
 
             MainScreen(
+                handleIntent = viewModel::handleIntent,
+                state = state
+            )
+        }
+
+        viewModelComposable<ExerciseViewModel, Exercise>(
+            controller
+        ) { viewModel ->
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            ExerciseScreen(
                 handleIntent = viewModel::handleIntent,
                 state = state
             )

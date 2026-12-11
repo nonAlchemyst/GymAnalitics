@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 abstract class BaseViewModel<S: State, I: Intent, R: NavigationRoute>(
-    initialState: S
+    protected val initialState: S
 ): ViewModel() {
     private val navigationState = MutableSharedFlow<NavigationRoute>(replay = 0)
     protected val mutableUiState = MutableStateFlow(initialState)
-    val uiState: StateFlow<S> = mutableUiState.asStateFlow()
+    open val uiState: StateFlow<S> = mutableUiState.asStateFlow()
 
     protected fun navigate(to: NavigationRoute) {
         viewModelScope.launch { navigationState.emit(to) }
@@ -29,11 +29,40 @@ abstract class BaseViewModel<S: State, I: Intent, R: NavigationRoute>(
         }
     }
 
+    protected inline fun <reified State: S> runForState(block: (State) -> Unit) {
+        val state = mutableUiState.value
+        if (state is State) {
+            block(state)
+        }
+    }
+
     open fun initialize(route: R) {}
 
     abstract fun handleIntent(intent: I)
 
     fun getNavigationState(): SharedFlow<NavigationRoute> = navigationState.asSharedFlow()
+}
+
+class InternalStateHolder<T>(initial: T) {
+    private val _flow = MutableStateFlow(initial)
+    val state: StateFlow<T> = _flow.asStateFlow()
+    val value: T get() = _flow.value
+
+    fun update(reducer: (T) -> T) { _flow.update(reducer) }
+
+    inline fun <reified State: T> runForState(block: (State) -> Unit) {
+        val state = value
+        if (state is State) {
+            block(state)
+        }
+    }
+
+    inline fun <reified State: T> updateForState(noinline block: (State) -> State) {
+        val state = value
+        if (state is State) {
+            update { block(state) }
+        }
+    }
 }
 
 interface State
