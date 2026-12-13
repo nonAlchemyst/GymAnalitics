@@ -13,4 +13,8 @@
         <item>повторения</item> // in 2..4
         <item>повторений</item> // >= 5
     </string-array>
+
+    <string name="delete_dialog_title">Вы уверены?</string>
+    <string name="delete_dialog_delete">Удалить</string>
+    <string name="delete_dialog_cancel">Я передумал</string>
 </resources>

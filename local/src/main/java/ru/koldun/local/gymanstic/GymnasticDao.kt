@@ -1,6 +1,7 @@
 package ru.koldun.local.gymanstic
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -32,4 +33,7 @@ interface GymnasticDao {
     @Transaction
     @Query("SELECT * FROM ExerciseEntity WHERE id = :exerciseId")
     suspend fun getExerciseWithDetails(exerciseId: String): ExerciseWithGymnasticsAndReps?
+
+    @Query("DELETE FROM ExerciseGymnasticEntity WHERE id = :exerciseGymnasticId")
+    suspend fun deleteExerciseGymnasticBy(exerciseGymnasticId: String)
 }

@@ -162,6 +162,25 @@ class ExerciseViewModel(
                     state.copy(sheetHistory = state.sheetHistory.removeLast())
                 }
             }
+            is ExerciseIntent.DeleteGymnasticClick -> {
+                internal.updateForState<InternalExerciseState.Content> { state ->
+                    state.copy(
+                        sheetHistory = state.sheetHistory.add(
+                            BottomSheetData.ShowDelete(
+                                exerciseGymnasticId = intent.exerciseGymnasticId
+                            )
+                        )
+                    )
+                }
+            }
+            is ExerciseIntent.DeleteGymnastic -> {
+                deleteGymnastic(exerciseGymnasticId = intent.exerciseGymnasticId)
+            }
+            is ExerciseIntent.CancelDeleteGymnastic -> {
+                internal.updateForState<InternalExerciseState.Content> { state ->
+                    state.copy(sheetHistory = state.sheetHistory.removeLast())
+                }
+            }
         }
     }
 
@@ -206,6 +225,21 @@ class ExerciseViewModel(
                             measurementId = measurementId,
                             measurementCount = measurementCount
                         )
+                    )
+                }
+            }
+        }
+    }
+
+    private fun deleteGymnastic(exerciseGymnasticId: String) {
+        viewModelScope.launch {
+            internal.runForState<InternalExerciseState.Content> { state ->
+                runForExercise(
+                    state = state.copy(sheetHistory = state.sheetHistory.removeLast())
+                ) {
+                    exerciseRepository.deleteGymnasticFromExercise(
+                        exerciseId = state.exercise.id,
+                        exerciseGymnasticId = exerciseGymnasticId
                     )
                 }
             }

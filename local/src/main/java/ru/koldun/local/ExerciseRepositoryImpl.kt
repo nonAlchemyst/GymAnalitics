@@ -41,6 +41,25 @@ class ExerciseRepositoryImpl(
             }
         }
 
+    override suspend fun deleteGymnasticFromExercise(
+        exerciseId: String,
+        exerciseGymnasticId: String
+    ): ExerciseResultError<Exercise> =
+        ExerciseErrorHandler.handle(dispatcher) {
+            mutex.withLock {
+                gymnasticDao.deleteExerciseGymnasticBy(exerciseGymnasticId)
+            }
+        }.flatMap { openExerciseBy(exerciseId) }
+
+    override suspend fun deleteExercise(
+        exerciseId: String
+    ): ExerciseResultError<List<Exercise>> =
+        ExerciseErrorHandler.handle(dispatcher) {
+            mutex.withLock {
+                exerciseDao.deleteExerciseBy(exerciseId)
+            }
+        }.flatMap { getAllExercises() }
+
     override suspend fun createExercise(): ExerciseResultError<Exercise> =
         ExerciseErrorHandler.handle(dispatcher) {
             val exerciseEntity = ExerciseEntity(

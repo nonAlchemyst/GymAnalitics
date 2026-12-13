@@ -1,22 +1,29 @@
 package ru.koldun.exercise
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,12 +33,15 @@ import ru.koldun.ui_components.components.exercise.AddPlusComponent
 import ru.koldun.ui_components.components.exercise.CreateGymnasticDialog
 import ru.koldun.ui_components.components.exercise.CreateMeasurementDialog
 import ru.koldun.ui_components.components.exercise.CreateSetDialog
+import ru.koldun.ui_components.components.exercise.DeleteDialog
 import ru.koldun.ui_components.components.exercise.GymnasticItemComponent
 import ru.koldun.ui_components.components.exercise.PickGymnasticDialog
 import ru.koldun.ui_components.components.exercise.SetUiComponent
+import ru.koldun.ui_components.components.exercise.SwipeToRevealItem
 import ru.koldun.ui_components.ui.theme.Black1D1D1D
 import ru.koldun.ui_components.ui.theme.GrayC5C5C5
 import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
+import ru.koldun.ui_components.ui.theme.Redd
 import ru.koldun.ui_components.ui.theme.highBoldTextStyle
 
 @Composable
@@ -88,20 +98,46 @@ private fun ExerciseContentScreen(
             items = state.gymnastics,
             key = { _, item -> item.id }
         ) { index, item ->
-            GymnasticItemComponent(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                name = item.name,
-                addBtnName = stringResource(R.string.exercise_item_add).uppercase(),
-                sets = item.sets.map {
-                    SetUiComponent(
-                        count = it.count,
-                        measurement = it.measurement,
-                        measurementCount = it.measurementCount
+            SwipeToRevealItem(
+                content = {
+                    GymnasticItemComponent(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        name = item.name,
+                        addBtnName = stringResource(R.string.exercise_item_add).uppercase(),
+                        sets = item.sets.map {
+                            SetUiComponent(
+                                count = it.count,
+                                measurement = it.measurement,
+                                measurementCount = it.measurementCount
+                            )
+                        },
+                        onSetClick = { },
+                        onAddSetClick = { handleIntent(ExerciseIntent.NewSetClick(item.id)) }
                     )
                 },
-                onSetClick = { },
-                onAddSetClick = { handleIntent(ExerciseIntent.NewSetClick(item.id)) }
+                removeContent = {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .fillMaxSize()
+                            .background(Redd)
+                            .clickable(
+                                onClick = {
+                                    handleIntent(ExerciseIntent.DeleteGymnasticClick(item.id))
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier
+                                .size(24.dp),
+                            painter = painterResource(ru.koldun.ui_components.R.drawable.ic_trash),
+                            contentDescription = null,
+                            tint = Black1D1D1D
+                        )
+                    }
+                }
             )
 
             if (index != state.gymnastics.lastIndex) {
@@ -159,6 +195,13 @@ private fun ExerciseContentScreen(
             CreateMeasurementDialog(
                 onCreate = { handleIntent(ExerciseIntent.NewMeasurementCreated(it)) },
                 onCancel = { handleIntent(ExerciseIntent.NewMeasurementCreateCancel) }
+            )
+        }
+
+        is BottomSheetData.ShowDelete -> {
+            DeleteDialog(
+                onDelete = { handleIntent(ExerciseIntent.DeleteGymnastic(data.exerciseGymnasticId)) },
+                onCancel = { handleIntent(ExerciseIntent.CancelDeleteGymnastic) }
             )
         }
 

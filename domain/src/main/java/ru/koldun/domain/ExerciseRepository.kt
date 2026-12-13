@@ -14,4 +14,6 @@ interface ExerciseRepository {
     suspend fun updateExercise(update: UpdateExercise): ExerciseResultError<Exercise>
     suspend fun createExercise(): ExerciseResultError<Exercise>
     suspend fun openExerciseBy(id: String): ExerciseResultError<Exercise>
+    suspend fun deleteGymnasticFromExercise(exerciseId: String, exerciseGymnasticId: String): ExerciseResultError<Exercise>
+    suspend fun deleteExercise(exerciseId: String): ExerciseResultError<List<Exercise>>
 }

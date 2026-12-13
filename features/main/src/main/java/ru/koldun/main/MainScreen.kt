@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,12 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.koldun.common.dateAsString
 import ru.koldun.ui_components.components.HeightSpacer
+import ru.koldun.ui_components.components.exercise.DeleteDialog
+import ru.koldun.ui_components.components.exercise.SwipeToRevealItem
 import ru.koldun.ui_components.ui.theme.Black1D1D1D
 import ru.koldun.ui_components.ui.theme.Blue121420
 import ru.koldun.ui_components.ui.theme.Blue8D99AE
@@ -40,6 +44,7 @@ import ru.koldun.ui_components.ui.theme.GrayC5C3C6
 import ru.koldun.ui_components.ui.theme.GrayC5C5C5
 import ru.koldun.ui_components.ui.theme.GrayDCDCDD
 import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
+import ru.koldun.ui_components.ui.theme.Redd
 import ru.koldun.ui_components.ui.theme.defaultBoldTextStyle
 import ru.koldun.ui_components.ui.theme.defaultTextStyle
 import ru.koldun.ui_components.ui.theme.highBoldTextStyle
@@ -133,40 +138,66 @@ private fun ContentMainScreen(
                     items = state.history,
                     key = { _, item -> item.id }
                 ) { index, item ->
-                    Column(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .fillMaxWidth()
-                            .background(GrayC5C5C5)
-                            .padding(8.dp)
-                            .clickable(
-                                onClick = {
-                                    handleIntent(MainIntent.OpenExercise(item.id))
-                                }
-                            )
-                    ) {
-                        Text(
-                            text = item.dateStr,
-                            style = highTextStyle,
-                            color = Color.Black
-                        )
+                    SwipeToRevealItem(
+                        content = {
+                            Column(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .fillMaxWidth()
+                                    .background(GrayC5C5C5)
+                                    .padding(8.dp)
+                                    .clickable(
+                                        onClick = {
+                                            handleIntent(MainIntent.OpenExercise(item.id))
+                                        }
+                                    )
+                            ) {
+                                Text(
+                                    text = item.dateStr,
+                                    style = highTextStyle,
+                                    color = Color.Black
+                                )
 
-                        HeightSpacer(height = 8.dp)
+                                HeightSpacer(height = 8.dp)
 
-                        Text(
-                            text = stringResource(R.string.item_gymnastics_count, item.gymnasticsCount),
-                            style = defaultTextStyle,
-                            color = Color.Black
-                        )
+                                Text(
+                                    text = stringResource(R.string.item_gymnastics_count, item.gymnasticsCount),
+                                    style = defaultTextStyle,
+                                    color = Color.Black
+                                )
 
-                        HeightSpacer(height = 8.dp)
+                                HeightSpacer(height = 8.dp)
 
-                        Text(
-                            text = stringResource(R.string.item_sets_count, item.setsCount),
-                            style = defaultTextStyle,
-                            color = Color.Black
-                        )
-                    }
+                                Text(
+                                    text = stringResource(R.string.item_sets_count, item.setsCount),
+                                    style = defaultTextStyle,
+                                    color = Color.Black
+                                )
+                            }
+                        },
+                        removeContent = {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .fillMaxSize()
+                                    .background(Redd)
+                                    .clickable(
+                                        onClick = {
+                                            handleIntent(MainIntent.DeleteExerciseClick(item.id))
+                                        }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    modifier = Modifier
+                                        .size(24.dp),
+                                    painter = painterResource(ru.koldun.ui_components.R.drawable.ic_trash),
+                                    contentDescription = null,
+                                    tint = Black1D1D1D
+                                )
+                            }
+                        }
+                    )
 
                     if (index != state.history.lastIndex) {
                         HeightSpacer(height = 8.dp)
@@ -200,6 +231,13 @@ private fun ContentMainScreen(
         }
 
         HeightSpacer(height = 8.dp)
+    }
+
+    if (state.exerciseIdToDelete != null) {
+        DeleteDialog(
+            onDelete = { handleIntent(MainIntent.DeleteExercise(state.exerciseIdToDelete)) },
+            onCancel = { handleIntent(MainIntent.CancelDeleteExercise) }
+        )
     }
 }
 

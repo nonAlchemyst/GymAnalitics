@@ -51,6 +51,10 @@ fun BottomSheetLayoutDialog(
                     lambdaBlock.value = block
                 }
             }
+
+            override fun hide() {
+                contentLambda.value?.animateTo(BottomSheetLayoutState.Low)
+            }
         }
     }
 
@@ -172,4 +176,5 @@ private fun BottomSheetLayoutDialogPreview() {
 
 interface RunHideDialog {
     fun runAndHide(block: () -> Unit)
+    fun hide()
 }

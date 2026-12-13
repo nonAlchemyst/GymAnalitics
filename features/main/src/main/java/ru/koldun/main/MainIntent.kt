@@ -7,4 +7,14 @@ sealed class MainIntent: Intent {
     data class OpenExercise(
         val exerciseId: String
     ): MainIntent()
+
+    data class DeleteExerciseClick(
+        val exerciseId: String
+    ): MainIntent()
+
+    data class DeleteExercise(
+        val exerciseId: String
+    ): MainIntent()
+
+    data object CancelDeleteExercise: MainIntent()
 }

@@ -33,4 +33,15 @@ sealed class ExerciseIntent: Intent {
         val name: String
     ): ExerciseIntent()
     data object NewMeasurementCreateCancel: ExerciseIntent()
+
+    // Delete
+    data class DeleteGymnasticClick(
+        val exerciseGymnasticId: String
+    ): ExerciseIntent()
+
+    data class DeleteGymnastic(
+        val exerciseGymnasticId: String
+    ): ExerciseIntent()
+
+    data object CancelDeleteGymnastic: ExerciseIntent()
 }

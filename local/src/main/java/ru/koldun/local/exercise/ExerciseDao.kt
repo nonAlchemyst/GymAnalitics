@@ -15,4 +15,7 @@ interface ExerciseDao {
 
     @Insert(entity = ExerciseEntity::class, onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExercise(exercise: ExerciseEntity)
+
+    @Query("DELETE FROM EXERCISEENTITY WHERE id = :exerciseId")
+    suspend fun deleteExerciseBy(exerciseId: String)
 }

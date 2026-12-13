@@ -52,6 +52,10 @@ sealed class BottomSheetData {
     data object ShowCreateNewGymnastic: BottomSheetData()
 
     data object ShowCreateNewMeasurement: BottomSheetData()
+
+    data class ShowDelete(
+        val exerciseGymnasticId: String
+    ): BottomSheetData()
 }
 
 class BottomSheetHistory(
