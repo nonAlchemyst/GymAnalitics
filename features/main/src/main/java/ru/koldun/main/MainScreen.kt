@@ -1,5 +1,6 @@
 package ru.koldun.main
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -139,6 +140,8 @@ private fun ContentMainScreen(
                     key = { _, item -> item.id }
                 ) { index, item ->
                     SwipeToRevealItem(
+                        modifier = Modifier
+                            .animateItem(fadeOutSpec = tween(300)),
                         content = {
                             Column(
                                 modifier = Modifier
@@ -175,27 +178,8 @@ private fun ContentMainScreen(
                                 )
                             }
                         },
-                        removeContent = {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .fillMaxSize()
-                                    .background(Redd)
-                                    .clickable(
-                                        onClick = {
-                                            handleIntent(MainIntent.DeleteExerciseClick(item.id))
-                                        }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    modifier = Modifier
-                                        .size(24.dp),
-                                    painter = painterResource(ru.koldun.ui_components.R.drawable.ic_trash),
-                                    contentDescription = null,
-                                    tint = Black1D1D1D
-                                )
-                            }
+                        onRemoveClick = {
+                            handleIntent(MainIntent.DeleteExerciseClick(item.id))
                         }
                     )
 
