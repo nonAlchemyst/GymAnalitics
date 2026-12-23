@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.koldun.common.BaseViewModel
-import ru.koldun.domain.Either.Companion.chainOfThree
 import ru.koldun.common.Exercise
 import ru.koldun.common.InternalStateHolder
+import ru.koldun.domain.Either.Companion.chainOfThree
 import ru.koldun.domain.ExerciseRepository
 import ru.koldun.domain.ExerciseResultError
 import ru.koldun.domain.entity.UpdateExercise
@@ -105,7 +105,7 @@ class ExerciseViewModel(
                 internal.updateForState<InternalExerciseState.Content> { state ->
                     state.copy(
                         sheetHistory = state.sheetHistory.add(
-                            sheetData = BottomSheetData.ShowAddNewSet(
+                            sheetData = BottomSheetData.ShowAddNewRep(
                                 exerciseGymnasticId = intent.exerciseGymnasticId,
                                 measurements = state.allMeasurements
                             )
@@ -113,9 +113,52 @@ class ExerciseViewModel(
                     )
                 }
             }
+            is ExerciseIntent.RepClick -> {
+                internal.updateForState<InternalExerciseState.Content> { state ->
+                    val rep = state.exercise.gymnastics.find {
+                        it.id == intent.exerciseGymnasticId
+                    }?.reps?.find {
+                        it.id == intent.repId
+                    }
+
+                    val repMeasurement = rep?.let {
+                        state.allMeasurements.find { it.id == rep.measurementId }
+                    }
+
+                    if (rep != null && repMeasurement != null) {
+                        state.copy(
+                            sheetHistory = state.sheetHistory.add(
+                                sheetData = BottomSheetData.ShowEditRep(
+                                    exerciseGymnasticId = intent.exerciseGymnasticId,
+                                    repId = rep.id,
+                                    repCount = rep.count,
+                                    repMeasurement = repMeasurement,
+                                    repMeasurementCount = rep.measurementCount,
+                                    measurements = state.allMeasurements
+                                )
+                            )
+                        )
+                    } else {
+                        // error
+                        state
+                    }
+                }
+            }
+            is ExerciseIntent.RepEdited -> {
+                internal.runForState<InternalExerciseState.Content> { state ->
+                    editRep(
+                        state = state.copy(sheetHistory = state.sheetHistory.removeLast()),
+                        exerciseGymnasticId = intent.exerciseGymnasticId,
+                        repId = intent.repId,
+                        newCount = intent.newRepCount,
+                        newMeasurementId = intent.newRepMeasurementId,
+                        newMeasurementCount = intent.newRepMeasurementCount
+                    )
+                }
+            }
             is ExerciseIntent.NewSetCreated -> {
                 internal.runForState<InternalExerciseState.Content> { state ->
-                    addNewSetTo(
+                    addNewRepTo(
                         state = state.copy(sheetHistory = state.sheetHistory.removeLast()),
                         exerciseGymnasticId = intent.exerciseGymnasticId,
                         count = intent.count,
@@ -213,17 +256,43 @@ class ExerciseViewModel(
         }
     }
 
-    private fun addNewSetTo(state: InternalExerciseState.Content, exerciseGymnasticId: String, count: Int, measurementId: String, measurementCount: Float) {
+    private fun addNewRepTo(state: InternalExerciseState.Content, exerciseGymnasticId: String, count: Int, measurementId: String, measurementCount: Float) {
         viewModelScope.launch {
             internal.runForState<InternalExerciseState.Content> { internalState ->
                 runForExercise(state) {
                     exerciseRepository.updateExercise(
-                        UpdateExercise.AddSetToGymnastic(
+                        UpdateExercise.AddRepToGymnastic(
                             exerciseId = internalState.exercise.id,
                             exerciseGymnasticId = exerciseGymnasticId,
                             count = count,
                             measurementId = measurementId,
                             measurementCount = measurementCount
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    private fun editRep(
+        state: InternalExerciseState.Content,
+        exerciseGymnasticId: String,
+        repId: String,
+        newCount: Int,
+        newMeasurementId: String,
+        newMeasurementCount: Float
+    ) {
+        viewModelScope.launch {
+            internal.runForState<InternalExerciseState.Content> { internalState ->
+                runForExercise(state) {
+                    exerciseRepository.updateExercise(
+                        UpdateExercise.EditRepInGymnastic(
+                            exerciseId = internalState.exercise.id,
+                            exerciseGymnasticId = exerciseGymnasticId,
+                            repId = repId,
+                            newCount = newCount,
+                            newMeasurementId = newMeasurementId,
+                            newMeasurementCount = newMeasurementCount
                         )
                     )
                 }
@@ -274,8 +343,16 @@ class ExerciseViewModel(
         return state.copy(
             sheetHistory = state.sheetHistory.refresh { data ->
                 when (data) {
-                    is BottomSheetData.ShowAddNewSet -> BottomSheetData.ShowAddNewSet(data.exerciseGymnasticId, state.allMeasurements)
+                    is BottomSheetData.ShowAddNewRep -> BottomSheetData.ShowAddNewRep(data.exerciseGymnasticId, state.allMeasurements)
                     is BottomSheetData.ShowAddGymnastic -> BottomSheetData.ShowAddGymnastic(state.allGymnastics)
+                    is BottomSheetData.ShowEditRep -> BottomSheetData.ShowEditRep(
+                        exerciseGymnasticId = data.exerciseGymnasticId,
+                        repId = data.repId,
+                        repCount = data.repCount,
+                        repMeasurement = data.repMeasurement,
+                        repMeasurementCount = data.repMeasurementCount,
+                        measurements = state.allMeasurements
+                    )
                     else -> data
                 }
             }
@@ -292,8 +369,9 @@ class ExerciseViewModel(
                     ExerciseState.Content.UiGymnastic(
                         id = gymnastic.id,
                         name = gymnastic.name,
-                        sets = gymnastic.reps.map { rep ->
-                            ExerciseState.Content.UiSet(
+                        reps = gymnastic.reps.map { rep ->
+                            ExerciseState.Content.UiRep(
+                                id = rep.id,
                                 measurement = rep.measurementName,
                                 measurementCount = rep.measurementCount,
                                 count = rep.count

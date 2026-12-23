@@ -17,10 +17,11 @@ sealed class ExerciseState: State {
         data class UiGymnastic(
             val id: String,
             val name: String,
-            val sets: List<UiSet>
+            val reps: List<UiRep>
         )
 
-        data class UiSet(
+        data class UiRep(
+            val id: String,
             val measurement: String,
             val measurementCount: Float,
             val count: Int
@@ -44,8 +45,17 @@ sealed class BottomSheetData {
         val gymnastics: List<GymnasticType>
     ): BottomSheetData()
 
-    data class ShowAddNewSet(
+    data class ShowAddNewRep(
         val exerciseGymnasticId: String,
+        val measurements: List<MeasurementType>
+    ): BottomSheetData()
+
+    data class ShowEditRep(
+        val exerciseGymnasticId: String,
+        val repId: String,
+        val repCount: Int,
+        val repMeasurement: MeasurementType,
+        val repMeasurementCount: Float,
         val measurements: List<MeasurementType>
     ): BottomSheetData()
 

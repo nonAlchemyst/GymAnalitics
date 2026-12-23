@@ -7,10 +7,12 @@ import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -122,7 +124,8 @@ private fun DefaultRemoveComponent(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .fillMaxSize()
+            .fillMaxHeight()
+            .width(72.dp)
             .background(Redd)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center

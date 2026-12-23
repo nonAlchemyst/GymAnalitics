@@ -4,11 +4,13 @@
     <string name="create_measurement_title">Введите название единицы измерения</string>
     <string name="create_gymnastic_hint">Например жим штанги лёжа</string>
     <string name="create_measurement_hint">Например кг</string>
-    <string name="create_set_title">Введите данные о подходе</string>
-    <string name="create_set_add_measurement">Добавить</string>
+    <string name="create_rep_title">Введите данные о подходе</string>
+    <string name="edit_rep_title">Отредактируйте данные о подходе</string>
+    <string name="create_rep_add_measurement">Добавить</string>
     <string name="create_gymnastic_create_button">Создать</string>
+    <string name="edit_button">Изменить</string>
 
-    <string-array name="create_set_sets_count_suffix">
+    <string-array name="create_rep_reps_count_suffix">
         <item>повторение</item> // == 1
         <item>повторения</item> // in 2..4
         <item>повторений</item> // >= 5

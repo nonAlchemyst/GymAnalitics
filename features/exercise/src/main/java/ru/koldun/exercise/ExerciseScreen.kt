@@ -2,29 +2,22 @@ package ru.koldun.exercise
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,16 +26,16 @@ import ru.koldun.ui_components.components.HeightSpacer
 import ru.koldun.ui_components.components.exercise.AddPlusComponent
 import ru.koldun.ui_components.components.exercise.CreateGymnasticDialog
 import ru.koldun.ui_components.components.exercise.CreateMeasurementDialog
-import ru.koldun.ui_components.components.exercise.CreateSetDialog
+import ru.koldun.ui_components.components.exercise.CreateEditRepDialog
+import ru.koldun.ui_components.components.exercise.CreateEditRepDialogType
 import ru.koldun.ui_components.components.exercise.DeleteDialog
 import ru.koldun.ui_components.components.exercise.GymnasticItemComponent
 import ru.koldun.ui_components.components.exercise.PickGymnasticDialog
-import ru.koldun.ui_components.components.exercise.SetUiComponent
+import ru.koldun.ui_components.components.exercise.RepUiComponent
 import ru.koldun.ui_components.components.exercise.SwipeToRevealItem
 import ru.koldun.ui_components.ui.theme.Black1D1D1D
 import ru.koldun.ui_components.ui.theme.GrayC5C5C5
 import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
-import ru.koldun.ui_components.ui.theme.Redd
 import ru.koldun.ui_components.ui.theme.highBoldTextStyle
 
 @Composable
@@ -108,14 +101,15 @@ private fun ExerciseContentScreen(
                             .fillMaxWidth(),
                         name = item.name,
                         addBtnName = stringResource(R.string.exercise_item_add).uppercase(),
-                        sets = item.sets.map {
-                            SetUiComponent(
+                        reps = item.reps.map {
+                            RepUiComponent(
+                                id = it.id,
                                 count = it.count,
                                 measurement = it.measurement,
                                 measurementCount = it.measurementCount
                             )
                         },
-                        onSetClick = { },
+                        onRepClick = { id -> handleIntent(ExerciseIntent.RepClick(item.id, id)) },
                         onAddSetClick = { handleIntent(ExerciseIntent.NewSetClick(item.id)) }
                     )
                 },
@@ -149,8 +143,9 @@ private fun ExerciseContentScreen(
             )
         }
 
-        is BottomSheetData.ShowAddNewSet -> {
-            CreateSetDialog(
+        is BottomSheetData.ShowAddNewRep -> {
+            CreateEditRepDialog(
+                type = CreateEditRepDialogType.CREATE,
                 count = 1,
                 measurement = data.measurements.firstOrNull(),
                 measurementCount = 1f,
@@ -161,6 +156,27 @@ private fun ExerciseContentScreen(
                         count = count,
                         measurementId = measurementId,
                         measurementCount = measurementCount
+                    ))
+                },
+                onAddMeasurement = { handleIntent(ExerciseIntent.NewMeasurementCreateClick) },
+                onCancel = { handleIntent(ExerciseIntent.NewSetCancel) }
+            )
+        }
+
+        is BottomSheetData.ShowEditRep -> {
+            CreateEditRepDialog(
+                type = CreateEditRepDialogType.EDIT,
+                count = data.repCount,
+                measurement = data.repMeasurement,
+                measurementCount = data.repMeasurementCount,
+                measurements = data.measurements,
+                onEdit = { count, measurementId, measurementCount ->
+                    handleIntent(ExerciseIntent.RepEdited(
+                        exerciseGymnasticId = data.exerciseGymnasticId,
+                        repId = data.repId,
+                        newRepCount = count,
+                        newRepMeasurementId = measurementId,
+                        newRepMeasurementCount = measurementCount
                     ))
                 },
                 onAddMeasurement = { handleIntent(ExerciseIntent.NewMeasurementCreateClick) },
@@ -226,8 +242,9 @@ private fun ContentExerciseScreenPreview() {
                     ExerciseState.Content.UiGymnastic(
                         id = it.toString(),
                         name = "Gymnastic $it",
-                        sets = listOf(
-                            ExerciseState.Content.UiSet(
+                        reps = listOf(
+                            ExerciseState.Content.UiRep(
+                                id = "1",
                                 count = 12,
                                 measurement = "kg",
                                 measurementCount = 60f

@@ -26,6 +26,17 @@ sealed class ExerciseIntent: Intent {
         val measurementCount: Float
     ): ExerciseIntent()
     data object NewSetCancel: ExerciseIntent()
+    data class RepClick(
+        val exerciseGymnasticId: String,
+        val repId: String
+    ): ExerciseIntent()
+    data class RepEdited(
+        val exerciseGymnasticId: String,
+        val repId: String,
+        val newRepCount: Int,
+        val newRepMeasurementId: String,
+        val newRepMeasurementCount: Float
+    ): ExerciseIntent()
 
     // Measurement
     data object NewMeasurementCreateClick: ExerciseIntent()

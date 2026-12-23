@@ -29,8 +29,8 @@ fun GymnasticItemComponent(
     modifier: Modifier,
     name: String,
     addBtnName: String,
-    sets: List<SetUiComponent>,
-    onSetClick: (position: Int) -> Unit,
+    reps: List<RepUiComponent>,
+    onRepClick: (id: String) -> Unit,
     onAddSetClick: () -> Unit
 ) {
     Column(
@@ -50,19 +50,19 @@ fun GymnasticItemComponent(
 
         HeightSpacer(16.dp)
 
-        sets.forEachIndexed { index, set ->
+        reps.forEach { rep ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
-                        onClick = { onSetClick(index) }
+                        onClick = { onRepClick(rep.id) }
                     )
             ) {
                 Text(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
-                    text = "${set.count} x ${set.measurementCount} ${set.measurement}",
+                    text = "${rep.count} x ${rep.measurementCount} ${rep.measurement}",
                     style = highTextStyle,
                     color = Color.Black
                 )
@@ -96,7 +96,8 @@ fun GymnasticItemComponent(
     }
 }
 
-data class SetUiComponent(
+data class RepUiComponent(
+    val id: String,
     val count: Int,
     val measurement: String,
     val measurementCount: Float
@@ -111,33 +112,38 @@ private fun GymnasticItemComponentPreview() {
                 .fillMaxWidth(),
             name = "Жим штанги лёжа",
             addBtnName = "Добавить".uppercase(),
-            sets = listOf(
-                SetUiComponent(
+            reps = listOf(
+                RepUiComponent(
+                    id = "1",
                     count = 10,
                     measurement = "кг",
                     measurementCount = 60f
                 ),
-                SetUiComponent(
+                RepUiComponent(
+                    id = "2",
                     count = 10,
                     measurement = "кг",
                     measurementCount = 60f
                 ),
-                SetUiComponent(
+                RepUiComponent(
+                    id = "3",
                     count = 10,
                     measurement = "кг",
                     measurementCount = 60f
                 ),
-                SetUiComponent(
+                RepUiComponent(
+                    id = "4",
                     count = 10,
                     measurement = "кг",
                     measurementCount = 60f
-                ),SetUiComponent(
+                ),RepUiComponent(
+                    id = "5",
                     count = 10,
                     measurement = "кг",
                     measurementCount = 60f
                 ),
             ),
-            onSetClick = { },
+            onRepClick = { },
             onAddSetClick = { }
         )
     }

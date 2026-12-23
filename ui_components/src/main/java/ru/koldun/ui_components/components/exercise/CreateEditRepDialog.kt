@@ -58,9 +58,14 @@ import ru.koldun.ui_components.ui.theme.GymAnaliticsTheme
 import ru.koldun.ui_components.ui.theme.defaultBoldTextStyle
 import ru.koldun.ui_components.ui.theme.highBoldTextStyle
 
+enum class CreateEditRepDialogType {
+    CREATE, EDIT
+}
+
 @Composable
-fun CreateSetDialog(
+fun CreateEditRepDialog(
     modifier: Modifier = Modifier,
+    type: CreateEditRepDialogType = CreateEditRepDialogType.CREATE,
     count: Int,
     measurement: MeasurementType?,
     measurementCount: Float,
@@ -75,8 +80,9 @@ fun CreateSetDialog(
         onDismissDialog = onCancel,
         header = null
     ) {
-        CreateSetComponent(
+        CreateEditRepComponent(
             modifier = modifier,
+            type = type,
             count = count,
             measurement = measurement,
             measurementCount = measurementCount,
@@ -88,8 +94,9 @@ fun CreateSetDialog(
 }
 
 @Composable
-private fun CreateSetComponent(
+private fun CreateEditRepComponent(
     modifier: Modifier = Modifier,
+    type: CreateEditRepDialogType = CreateEditRepDialogType.CREATE,
     count: Int,
     measurement: MeasurementType?,
     measurementCount: Float,
@@ -110,7 +117,12 @@ private fun CreateSetComponent(
         Text(
             modifier = Modifier
                 .fillMaxWidth(),
-            text = stringResource(R.string.create_set_title),
+            text = stringResource(
+                when (type) {
+                    CreateEditRepDialogType.CREATE -> R.string.create_rep_title
+                    CreateEditRepDialogType.EDIT -> R.string.edit_rep_title
+                }
+            ),
             style = highBoldTextStyle,
             color = GrayDCDCDD
         )
@@ -143,9 +155,9 @@ private fun CreateSetComponent(
             shape = RoundedCornerShape(8.dp),
             visualTransformation = SuffixVisualTransformation(
                 suffix = " " + when (newCount.toInt(1)) {
-                    1 -> stringArrayResource(R.array.create_set_sets_count_suffix)[0]
-                    in 2..4 -> stringArrayResource(R.array.create_set_sets_count_suffix)[1]
-                    else -> stringArrayResource(R.array.create_set_sets_count_suffix)[2]
+                    1 -> stringArrayResource(R.array.create_rep_reps_count_suffix)[0]
+                    in 2..4 -> stringArrayResource(R.array.create_rep_reps_count_suffix)[1]
+                    else -> stringArrayResource(R.array.create_rep_reps_count_suffix)[2]
                 }
             ),
             interactionSource = countInteractionSource
@@ -225,7 +237,7 @@ private fun CreateSetComponent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        text = stringResource(R.string.create_set_add_measurement),
+                        text = stringResource(R.string.create_rep_add_measurement),
                         style = defaultBoldTextStyle,
                         color = Gray46494C
                     )
@@ -302,7 +314,12 @@ private fun CreateSetComponent(
             Text(
                 modifier = Modifier
                     .fillMaxWidth(),
-                text = stringResource(R.string.create_gymnastic_create_button).uppercase(),
+                text = stringResource(
+                    when (type) {
+                        CreateEditRepDialogType.CREATE -> R.string.create_gymnastic_create_button
+                        CreateEditRepDialogType.EDIT -> R.string.edit_button
+                    }
+                ).uppercase(),
                 style = defaultBoldTextStyle,
                 color = Gray46494C,
                 textAlign = TextAlign.Center
@@ -336,9 +353,10 @@ private fun rememberTextFieldInteraction(value: String, block: (String) -> Unit)
 
 @Preview
 @Composable
-private fun CreateSetComponentPreview() {
+private fun CreateEditRepComponentPreview() {
     GymAnaliticsTheme {
-        CreateSetComponent(
+        CreateEditRepComponent(
+            type = CreateEditRepDialogType.EDIT,
             count = 12,
             measurement = MeasurementType("", "кг"),
             measurementCount = 60f,
@@ -351,13 +369,13 @@ private fun CreateSetComponentPreview() {
 
 @Preview
 @Composable
-private fun CreateSetDialogPreview() {
+private fun CreateEditRepDialogPreview() {
     GymAnaliticsTheme {
         var measurement by remember { mutableStateOf(MeasurementType("", "кг")) }
         var count by remember { mutableIntStateOf(12) }
         var measurementCount by remember { mutableFloatStateOf(60f) }
 
-        CreateSetDialog(
+        CreateEditRepDialog(
             count = count,
             measurement = measurement,
             measurementCount = measurementCount,

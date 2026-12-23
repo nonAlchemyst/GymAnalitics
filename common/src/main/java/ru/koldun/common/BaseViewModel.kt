@@ -18,6 +18,8 @@ abstract class BaseViewModel<S: State, I: Intent, R: NavigationRoute>(
     protected val mutableUiState = MutableStateFlow(initialState)
     open val uiState: StateFlow<S> = mutableUiState.asStateFlow()
 
+    val tag = this.javaClass.simpleName
+
     protected fun navigate(to: NavigationRoute) {
         viewModelScope.launch { navigationState.emit(to) }
     }

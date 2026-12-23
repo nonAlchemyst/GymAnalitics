@@ -20,8 +20,6 @@ import ru.koldun.local.gymanstic.GymnasticEntity
 import ru.koldun.local.measurement.MeasurementDao
 import ru.koldun.local.measurement.MeasurementEntity
 import java.util.UUID
-import kotlin.concurrent.read
-import kotlin.concurrent.write
 
 class ExerciseRepositoryImpl(
     private val exerciseDao: ExerciseDao,
@@ -150,7 +148,7 @@ class ExerciseRepositoryImpl(
                     }
                 }
 
-                is UpdateExercise.AddSetToGymnastic -> {
+                is UpdateExercise.AddRepToGymnastic -> {
                     mutex.withLock {
                         gymnasticDao.insertExerciseGymnasticRep(
                             ExerciseGymnasticRepEntity(
@@ -159,6 +157,20 @@ class ExerciseRepositoryImpl(
                                 count = update.count,
                                 measurementId = update.measurementId,
                                 measurementCount = update.measurementCount
+                            )
+                        )
+                    }
+                }
+
+                is UpdateExercise.EditRepInGymnastic -> {
+                    mutex.withLock {
+                        gymnasticDao.insertExerciseGymnasticRep(
+                            ExerciseGymnasticRepEntity(
+                                uuid = update.repId,
+                                exerciseGymnasticId = update.exerciseGymnasticId,
+                                count = update.newCount,
+                                measurementId = update.newMeasurementId,
+                                measurementCount = update.newMeasurementCount
                             )
                         )
                     }
